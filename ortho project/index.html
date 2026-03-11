@@ -1,0 +1,1688 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Elbow ROM Assessment</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ElbowROM" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --accent: #22d3ee;
+      --accent-dim: rgba(34, 211, 238, 0.15);
+      --accent-glow: rgba(34, 211, 238, 0.4);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #f87171;
+      --success: #4ade80;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+    }
+
+    .mode-pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-pill.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .submode-row {
+      display: none;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .submode-toggle {
+      display: inline-flex;
+      gap: 6px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+    }
+
+    .circ-progress {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .circ-arc {
+      display: none;
+      width: 100%;
+      max-width: 280px;
+      margin: 14px auto 0;
+      filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.25));
+    }
+
+    .circ-bg {
+      stroke: rgba(148, 163, 184, 0.18);
+    }
+
+    .circ-seg {
+      stroke: rgba(148, 163, 184, 0.18);
+      transition: stroke 0.2s ease, opacity 0.2s ease;
+      opacity: 0.9;
+    }
+
+    .circ-seg.active {
+      stroke: var(--accent);
+      opacity: 1;
+    }
+
+    .card {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      background: var(--card);
+      margin-bottom: 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:focus-within {
+      border-color: rgba(34, 211, 238, 0.3);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.1);
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      flex: 1 1 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      appearance: none;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      min-width: 0;
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-dim);
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    select option {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .angle-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      padding: 8px 0;
+    }
+
+    .angle-value {
+      font-size: 140px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-shadow: 0 0 40px var(--accent-glow), 0 0 80px rgba(34, 211, 238, 0.15);
+      transition: text-shadow 0.3s ease, transform 0.2s ease;
+      animation: angleGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes angleGlow {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.95;
+      }
+    }
+
+    .angle-unit {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .angle-note {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+      max-width: 280px;
+      line-height: 1.35;
+    }
+
+    .goniometer {
+      width: 100%;
+      max-width: 320px;
+      margin: 12px auto 0;
+      filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.2));
+    }
+
+    .goniometer line,
+    .goniometer path {
+      transition: stroke 0.15s ease, opacity 0.15s ease;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .status-dot.stable {
+      background: var(--success);
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.5);
+    }
+
+    .status-label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-sub {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      box-shadow: 0 4px 20px rgba(34, 211, 238, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 28px rgba(34, 211, 238, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-block {
+      flex: 1 1 140px;
+    }
+
+    .readonly-value {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .movement-type {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .movement-type label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .movement-type label:has(input:checked) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .movement-type input {
+      accent-color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      color: var(--text);
+    }
+
+    .trial-angle {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-pill {
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    details.instructions {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      background: var(--card);
+      font-size: 0.8rem;
+    }
+
+    details summary {
+      list-style: none;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text);
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .instructions-body {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .instructions-body strong {
+      color: var(--accent);
+    }
+
+    .export-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .warning {
+      font-size: 0.75rem;
+      color: var(--danger);
+      margin-top: 6px;
+    }
+
+    .muted {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* â”€â”€ Motion permission overlay â”€â”€ */
+    .permission-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      z-index: 40;
+    }
+
+    .permission-dialog {
+      max-width: 420px;
+      width: 100%;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    .permission-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .permission-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .permission-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* â”€â”€ Bluetooth pairing overlay â”€â”€ */
+    .bt-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      z-index: 50;
+    }
+
+    .bt-overlay.visible {
+      display: flex;
+    }
+
+    .bt-dialog {
+      max-width: 400px;
+      width: 100%;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    .bt-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bt-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid var(--accent-dim);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      display: none;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .bt-spinner.active {
+      display: block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .bt-steps {
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bt-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .bt-step.active {
+      color: var(--text);
+      border-color: rgba(34, 211, 238, 0.25);
+      background: var(--accent-dim);
+    }
+
+    .bt-step.done {
+      color: var(--success);
+    }
+
+    .bt-step.error {
+      color: var(--danger);
+    }
+
+    .bt-step-icon {
+      font-size: 0.95rem;
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .bt-error-msg {
+      display: none;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--danger);
+      line-height: 1.45;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .bt-error-msg.visible {
+      display: block;
+    }
+
+    .bt-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 12px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    @media (max-width: 480px) {
+      .angle-value {
+        font-size: 120px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111827;
+      }
+
+      .permission-overlay,
+      .bt-overlay,
+      .button-row,
+      .export-row,
+      details.instructions {
+        display: none !important;
+      }
+
+      .app {
+        max-width: none;
+        padding: 0;
+      }
+
+      .card {
+        background: #ffffff;
+        border-color: #e5e7eb;
+        border-radius: 0;
+        border: none;
+        padding: 8px 0;
+        page-break-inside: avoid;
+      }
+
+      .card-title {
+        color: #374151;
+      }
+
+      .angle-value {
+        color: #111827;
+        text-shadow: none;
+        animation: none;
+        font-size: 64px;
+      }
+
+      .angle-display {
+        align-items: flex-start;
+      }
+
+      header h1 {
+        font-size: 1.1rem;
+        color: #111827;
+      }
+
+      header p {
+        color: #6b7280;
+      }
+
+      th,
+      td {
+        border-color: #e5e7eb;
+        color: #111827;
+      }
+
+      .trial-angle {
+        color: #0070f3;
+      }
+
+      .stat-value {
+        color: #111827;
+      }
+
+      .stat-label {
+        color: #6b7280;
+      }
+
+      .stat-pill {
+        background: #f3f4f6;
+        border: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Motion permission overlay -->
+  <div class="permission-overlay" id="permissionOverlay" aria-hidden="true">
+    <div class="permission-dialog">
+      <div class="permission-title">Enable motion access</div>
+      <div class="permission-text">
+        This tool uses your phone's motion sensors to measure elbow range of motion. On iOS Safari you will be prompted
+        to allow motion and orientation access.
+      </div>
+      <div class="chip" style="margin-bottom: 10px;">
+        <span class="chip-dot"></span>
+        <span>Use with the phone strapped along the forearm.</span>
+      </div>
+      <div class="permission-actions">
+        <button type="button" class="btn-secondary" id="permissionDismiss">Later</button>
+        <button type="button" class="btn-primary" id="permissionGrant">Enable motion</button>
+      </div>
+      <div class="muted">If motion is blocked, on iOS go to Settings &gt; Safari &gt; Motion &amp; Orientation Access
+        and enable it.</div>
+    </div>
+  </div>
+
+  <!-- Bluetooth pairing overlay -->
+  <div class="bt-overlay" id="btOverlay" role="dialog" aria-modal="true" aria-label="Bluetooth connection">
+    <div class="bt-dialog">
+      <div class="bt-title">
+        <div class="bt-spinner" id="btSpinner"></div>
+        <span id="btDialogTitle">Connect chest sensor</span>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);margin:6px 0 0;line-height:1.45;">
+        Make sure the <strong>Arduino Uno R4 WiFi</strong> is powered on and advertising BLE.
+        Use <strong>Chrome</strong> on Android or desktop &mdash; Web Bluetooth is not supported on iOS Safari.
+      </p>
+      <ul class="bt-steps">
+        <li class="bt-step" id="btStep1"><span class="bt-step-icon">&#x1F4E1;</span> Searching for device&hellip;</li>
+        <li class="bt-step" id="btStep2"><span class="bt-step-icon">&#x1F517;</span> Connecting to GATT server&hellip;
+        </li>
+        <li class="bt-step" id="btStep3"><span class="bt-step-icon">&#x1F50D;</span> Discovering BLE service&hellip;
+        </li>
+        <li class="bt-step" id="btStep4"><span class="bt-step-icon">&#x1F4E5;</span> Subscribing to orientation
+          data&hellip;</li>
+        <li class="bt-step" id="btStep5"><span class="bt-step-icon">&#x2705;</span> Connected &mdash; receiving data
+        </li>
+      </ul>
+      <div class="bt-error-msg" id="btErrorMsg"></div>
+      <div class="bt-actions">
+        <button type="button" class="btn-secondary" id="btCancelBtn">Cancel</button>
+        <button type="button" class="btn-primary" id="btRetryBtn" style="display:none;">Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header>
+      <h1>Elbow ROM Assessment</h1>
+      <p>Orthopedic goniometer using phone motion sensors.</p>
+      <div class="mode-toggle" aria-label="Measurement mode">
+        <button type="button" class="mode-pill active" id="modeElbow">Elbow</button>
+        <button type="button" class="mode-pill" id="modeShoulder">Shoulder</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-title">Patient &amp; session</div>
+      <div class="form-row">
+        <div class="field"><label for="patientId">Patient ID</label><input id="patientId" type="text"
+            autocomplete="off" /></div>
+        <div class="field"><label for="evalDate">Date</label><input id="evalDate" type="date" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label for="clinicianName">Clinician</label><input id="clinicianName" type="text"
+            autocomplete="off" /></div>
+        <div class="field">
+          <label for="affectedSide">Side</label>
+          <select id="affectedSide">
+            <option value="">Select side</option>
+            <option value="Left">Left</option>
+            <option value="Right">Right</option>
+          </select>
+        </div>
+        <div class="field"><label for="jointName">Joint</label><input id="jointName" type="text" value="Elbow" /></div>
+      </div>
+    </section>
+
+    <section class="card" id="measurementCard">
+      <div class="card-title">Real-time angle</div>
+      <div class="angle-display">
+        <div class="angle-value" id="angleValue">0</div>
+        <div class="angle-unit">degrees (&deg;)</div>
+        <div class="angle-note">0&deg; = calibrated full extension. Positive values = flexion, negative = extension
+          beyond neutral.</div>
+        <div class="readonly-value" id="shoulderMetrics" style="display:none;margin-top:6px;">
+          <span>Flex/Ext: <strong id="flexMetric">0&deg;</strong></span>
+          &nbsp;&middot;&nbsp;
+          <span>Abd/Add: <strong id="abdMetric">0&deg;</strong></span>
+          &nbsp;&middot;&nbsp;
+          <span>Rotation: <strong id="rotMetric">0&deg;</strong></span>
+        </div>
+        <div class="submode-row" id="shoulderSubmodeRow">
+          <div class="submode-toggle" aria-label="Shoulder measurement type">
+            <button type="button" class="mode-pill active" id="shoulderPointModeBtn">Point</button>
+            <button type="button" class="mode-pill" id="shoulderCircModeBtn">Circumduction</button>
+          </div>
+          <div class="circ-progress" id="circProgress">Circle: 0%</div>
+        </div>
+        <svg class="circ-arc" id="circArc" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="circ-bg" cx="100" cy="100" r="78" fill="none" stroke-width="12" />
+          <g id="circSegs" fill="none" stroke-width="12" stroke-linecap="round"></g>
+          <circle cx="100" cy="100" r="3" fill="#22d3ee" opacity="0.85" />
+        </svg>
+        <svg class="goniometer" id="elbowGoniometer" viewBox="0 0 200 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="arcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="rgba(34,211,238,0.25)" />
+              <stop offset="100%" stop-color="rgba(34,211,238,0.5)" />
+            </linearGradient>
+          </defs>
+          <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#arcGrad)" stroke-width="6" />
+          <g stroke="rgba(148,163,184,0.5)" stroke-width="1">
+            <line x1="60" y1="100" x2="60" y2="92" />
+            <line x1="100" y1="100" x2="100" y2="90" />
+            <line x1="140" y1="100" x2="140" y2="92" />
+          </g>
+          <line id="needle" x1="100" y1="100" x2="180" y2="100" stroke="#22d3ee" stroke-width="4"
+            stroke-linecap="round" />
+          <circle cx="100" cy="100" r="4" fill="#22d3ee" />
+        </svg>
+      </div>
+
+      <div class="status-row" style="margin-top:10px;">
+        <div class="status-item">
+          <span class="status-sub">Chest sensor:</span>
+          <span class="status-label" id="btStatus">Not connected</span>
+        </div>
+        <div class="status-item" id="btControls">
+          <button type="button" class="btn-outline" id="btConnectBtn"
+            style="padding:6px 10px;font-size:0.75rem;display:none;">
+            Connect chest sensor
+          </button>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="status-item">
+          <div class="status-dot" id="stabilityDot"></div>
+          <div>
+            <div class="status-label" id="stabilityLabel">Moving</div>
+            <div class="status-sub">Hold 1 second at end range before recording.</div>
+          </div>
+        </div>
+        <div class="status-item">
+          <span class="status-sub" id="neutralStatus">Neutral not set</span>
+        </div>
+      </div>
+
+      <div class="movement-type" id="movementRow">
+        <span class="status-sub">Movement:</span>
+        <label><input type="radio" name="movementType" value="Flexion" checked /> Flexion</label>
+        <label><input type="radio" name="movementType" value="Extension" /> Extension</label>
+        <label><input type="radio" name="movementType" value="Other" /> Other</label>
+      </div>
+
+      <div class="button-row">
+        <button type="button" class="btn-secondary btn-block" id="calibrateBtn">Set neutral / calibrate</button>
+        <button type="button" class="btn-primary btn-block" id="recordBtn">Record reading</button>
+      </div>
+      <div class="muted" id="sensorStatusText">Waiting for motion permission. Use the button at the top if needed.</div>
+      <div class="warning" id="sensorWarning" style="display:none;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Recorded readings</div>
+      <div class="readonly-value" id="noReadingsText">No readings yet. Aim for 3 trials.</div>
+      <table id="readingsTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>Trial</th>
+            <th>Angle (&deg;)</th>
+            <th>Movement</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody id="readingsBody"></tbody>
+      </table>
+      <div class="stats" id="statsRow" style="display:none;">
+        <div class="stat-pill"><span class="stat-label">Average ROM</span><span class="stat-value"
+            id="avgRom">&ndash;</span><span class="stat-label">&deg;</span></div>
+        <div class="stat-pill"><span class="stat-label">Max ROM</span><span class="stat-value"
+            id="maxRom">&ndash;</span><span class="stat-label">&deg;</span></div>
+        <div class="stat-pill"><span class="stat-label">Min angle</span><span class="stat-value"
+            id="minRom">&ndash;</span><span class="stat-label">&deg;</span></div>
+        <div class="stat-pill"><span class="stat-label">Total arc</span><span class="stat-value"
+            id="totalArc">&ndash;</span><span class="stat-label">&deg;</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Clinician notes</div>
+      <textarea id="clinicianNotes" placeholder="Observations, pain at end range, quality of motion, etc."></textarea>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Export</div>
+      <div class="export-row">
+        <button type="button" class="btn-secondary btn-block" id="exportCsvBtn">Export CSV</button>
+        <button type="button" class="btn-outline btn-block" id="exportPdfBtn">Export PDF</button>
+      </div>
+      <div class="muted">CSV can be stored in the record; PDF is generated via your browser&apos;s print-to-PDF.</div>
+    </section>
+
+    <details class="instructions" open>
+      <summary>Measurement instructions <span class="status-sub">Tap to toggle</span></summary>
+      <div class="instructions-body">
+        Strap phone longitudinally along the forearm. Press <strong>Set neutral</strong> with the arm in full
+        extension (anatomical 0&deg;). Ask the patient to flex to their maximum comfortable flexion and hold. When the
+        indicator shows <strong>Stable</strong>, press <strong>Record reading</strong>. Repeat for at least three
+        trials.
+      </div>
+    </details>
+    <div class="muted" id="httpsNote" style="margin-top:8px;"></div>
+  </div>
+  <script>
+    (function () {
+      const angleValueEl = document.getElementById("angleValue");
+      const needleEl = document.getElementById("needle");
+      const stabilityDotEl = document.getElementById("stabilityDot");
+      const stabilityLabelEl = document.getElementById("stabilityLabel");
+      const neutralStatusEl = document.getElementById("neutralStatus");
+      const calibrateBtn = document.getElementById("calibrateBtn");
+      const recordBtn = document.getElementById("recordBtn");
+      const sensorStatusText = document.getElementById("sensorStatusText");
+      const sensorWarning = document.getElementById("sensorWarning");
+      const noReadingsText = document.getElementById("noReadingsText");
+      const readingsTable = document.getElementById("readingsTable");
+      const readingsBody = document.getElementById("readingsBody");
+      const statsRow = document.getElementById("statsRow");
+      const avgRomEl = document.getElementById("avgRom");
+      const maxRomEl = document.getElementById("maxRom");
+      const minRomEl = document.getElementById("minRom");
+      const totalArcEl = document.getElementById("totalArc");
+      const permissionOverlay = document.getElementById("permissionOverlay");
+      const permissionGrantBtn = document.getElementById("permissionGrant");
+      const permissionDismissBtn = document.getElementById("permissionDismiss");
+      const httpsNote = document.getElementById("httpsNote");
+      const patientIdEl = document.getElementById("patientId");
+      const evalDateEl = document.getElementById("evalDate");
+      const clinicianNameEl = document.getElementById("clinicianName");
+      const affectedSideEl = document.getElementById("affectedSide");
+      const jointNameEl = document.getElementById("jointName");
+      const clinicianNotesEl = document.getElementById("clinicianNotes");
+      const modeElbowBtn = document.getElementById("modeElbow");
+      const modeShoulderBtn = document.getElementById("modeShoulder");
+      const shoulderMetricsEl = document.getElementById("shoulderMetrics");
+      const flexMetricEl = document.getElementById("flexMetric");
+      const abdMetricEl = document.getElementById("abdMetric");
+      const rotMetricEl = document.getElementById("rotMetric");
+      const shoulderSubmodeRowEl = document.getElementById("shoulderSubmodeRow");
+      const shoulderPointModeBtn = document.getElementById("shoulderPointModeBtn");
+      const shoulderCircModeBtn = document.getElementById("shoulderCircModeBtn");
+      const circProgressEl = document.getElementById("circProgress");
+      const circArcEl = document.getElementById("circArc");
+      const circSegsEl = document.getElementById("circSegs");
+      const elbowGoniometerEl = document.getElementById("elbowGoniometer");
+      const btStatusEl = document.getElementById("btStatus");
+      const btControlsEl = document.getElementById("btControls");
+      const btConnectBtn = document.getElementById("btConnectBtn");
+      const movementRowEl = document.getElementById("movementRow");
+
+      // BLE UUIDs â€” must match the Arduino sketch exactly
+      const CHEST_SERVICE_UUID = "19b10000-e8f2-537e-4f6c-d104768a1214";
+      const ORIENTATION_CHAR_UUID = "19b10001-e8f2-537e-4f6c-d104768a1214";
+
+      // â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      let currentMode = "elbow";
+      let shoulderMeasureMode = "point";
+      let sensorSupported = "DeviceOrientationEvent" in window;
+      let listening = false;
+      let permissionResolved = false;
+      let neutralAngle = null;
+      let currentRawAngle = 0;
+      let currentDisplayAngle = 0;
+      let isStable = false;
+      let lastAngleForStability = null;
+      let stableStartTime = null;
+      const STABILITY_THRESHOLD_DEG = 1;
+      const STABILITY_DURATION_MS = 1000;
+      let readings = [];
+      let trialCounter = 1;
+
+      // Shoulder
+      let chestQuat = null;
+      let shoulderNeutralQuat = null;
+      let lastShoulderOverall = 0;
+      let lastShoulderFlex = 0;
+      let lastShoulderAbd = 0;
+      let lastShoulderRot = 0;
+      let lastArmAlpha = 0, lastArmBeta = 0, lastArmGamma = 0; // Fix 2: track arm euler for calibration
+
+      // Circumduction
+      const CIRC_STEP_DEG = 3;
+      const CIRC_SEG_COUNT = Math.floor(360 / CIRC_STEP_DEG);
+      const CIRC_MAG_THRESHOLD_DEG = 8;
+      let circVisited = new Array(CIRC_SEG_COUNT).fill(false);
+      let circVisitedCount = 0;
+      let circMaxMag = 0;
+      let circSegEls = [];
+
+      // Fix 8: EMA smoothing to reduce display jitter
+      let smoothedAngle = 0;
+      const SMOOTH_ALPHA = 0.15;
+
+      // Web Bluetooth
+      let btDevice = null;
+      let btCharacteristic = null;
+      let btPollInterval = null;
+
+      // â”€â”€ Bluetooth overlay refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      const btOverlay = document.getElementById("btOverlay");
+      const btSpinner = document.getElementById("btSpinner");
+      const btDialogTitle = document.getElementById("btDialogTitle");
+      const btErrorMsg = document.getElementById("btErrorMsg");
+      const btCancelBtn = document.getElementById("btCancelBtn");
+      const btRetryBtn = document.getElementById("btRetryBtn");
+      const btStepEls = [1, 2, 3, 4, 5].map(function (n) { return document.getElementById("btStep" + n); });
+
+      function showBtOverlay() {
+        btOverlay.classList.add("visible");
+        resetBtSteps();
+        btSpinner.classList.add("active");
+        btRetryBtn.style.display = "none";
+        btErrorMsg.classList.remove("visible");
+        btDialogTitle.textContent = "Connect chest sensor";
+      }
+      function hideBtOverlay() {
+        btOverlay.classList.remove("visible");
+        btSpinner.classList.remove("active");
+      }
+      function resetBtSteps() {
+        btStepEls.forEach(function (el) { el.className = "bt-step"; });
+      }
+      function setBtStep(i, state) {
+        if (btStepEls[i]) btStepEls[i].className = "bt-step " + state;
+      }
+      function showBtError(msg) {
+        btSpinner.classList.remove("active");
+        btRetryBtn.style.display = "inline-flex";
+        btErrorMsg.textContent = msg;
+        btErrorMsg.classList.add("visible");
+        btDialogTitle.textContent = "Connection failed";
+      }
+
+      btCancelBtn.addEventListener("click", function () {
+        hideBtOverlay();
+        if (btDevice && btDevice.gatt.connected) btDevice.gatt.disconnect();
+      });
+      btRetryBtn.addEventListener("click", function () { startBtConnect(); });
+
+      // â”€â”€ Full BLE connect flow â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      async function startBtConnect() {
+        showBtOverlay();
+        if (!navigator.bluetooth) {
+          showBtError("Web Bluetooth is not supported in this browser. Please use Chrome on Android or Chrome/Edge on desktop. iOS Safari is not supported.");
+          return;
+        }
+
+        // Step 1 â€” request device
+        setBtStep(0, "active");
+        let device;
+        try {
+          device = await navigator.bluetooth.requestDevice({
+            filters: [{ services: [CHEST_SERVICE_UUID] }],
+            optionalServices: [CHEST_SERVICE_UUID]
+          });
+        } catch (err) {
+          if (err.name === "NotFoundError" || (err.message && (err.message.toLowerCase().includes("cancel") || err.message.toLowerCase().includes("chosen")))) {
+            hideBtOverlay(); return;
+          }
+          setBtStep(0, "error");
+          showBtError("Device search failed: " + err.message + ". Make sure the Arduino is powered on and advertising.");
+          return;
+        }
+        btDevice = device;
+        setBtStep(0, "done");
+        btDevice.addEventListener("gattserverdisconnected", handleBtDisconnected);
+
+        // Step 2 â€” GATT connect
+        setBtStep(1, "active");
+        let server;
+        try { server = await btDevice.gatt.connect(); }
+        catch (err) { setBtStep(1, "error"); showBtError("GATT connection failed: " + err.message); return; }
+        setBtStep(1, "done");
+
+        // Step 3 â€” primary service
+        setBtStep(2, "active");
+        let service;
+        try { service = await server.getPrimaryService(CHEST_SERVICE_UUID); }
+        catch (err) {
+          setBtStep(2, "error");
+          showBtError("BLE service not found. Ensure the Arduino sketch uses service UUID: " + CHEST_SERVICE_UUID);
+          return;
+        }
+        setBtStep(2, "done");
+
+        // Step 4 â€” characteristic + notifications
+        setBtStep(3, "active");
+        try {
+          btCharacteristic = await service.getCharacteristic(ORIENTATION_CHAR_UUID);
+          btCharacteristic.addEventListener("characteristicvaluechanged", handleChestOrientation);
+          await btCharacteristic.startNotifications();
+        } catch (err) {
+          setBtStep(3, "error");
+          showBtError("Could not subscribe to orientation data: " + err.message);
+          return;
+        }
+        setBtStep(3, "done");
+        setBtStep(4, "done");
+
+        // Success
+        chestDataReceived = false;
+        btSpinner.classList.remove("active");
+        btDialogTitle.textContent = "Connected \u2713";
+        btStatusEl.textContent = btDevice.name || "Connected";
+        btConnectBtn.textContent = "Disconnect";
+        setTimeout(hideBtOverlay, 1400);
+
+        // Polling fallback — read characteristic every 200ms in case notifications don't fire
+        if (btPollInterval) clearInterval(btPollInterval);
+        btPollInterval = setInterval(async function () {
+          if (!btCharacteristic || !btDevice || !btDevice.gatt.connected) {
+            clearInterval(btPollInterval); btPollInterval = null; return;
+          }
+          try {
+            const dv = await btCharacteristic.readValue();
+            if (!dv || dv.byteLength === 0) return;
+            const text = new TextDecoder("utf-8").decode(dv);
+            const parts = text.trim().split(",");
+            if (parts.length < 3) return;
+            const alpha = parseFloat(parts[0]);
+            const beta = parseFloat(parts[1]);
+            const gamma = parseFloat(parts[2]);
+            if (!isFinite(alpha) || !isFinite(beta) || !isFinite(gamma)) return;
+            chestQuat = eulerToQuat(alpha, beta, gamma);
+            if (!chestDataReceived) {
+              chestDataReceived = true;
+              btStatusEl.textContent = (btDevice.name || "Connected") + " \u2713 data flowing";
+              sensorStatusText.textContent = "Chest sensor active. Calibrate in neutral position (arm at side) before measuring.";
+            }
+          } catch (e) { /* ignore transient read errors */ }
+        }, 200);
+      }
+
+      function handleBtDisconnected() {
+        btStatusEl.textContent = "Disconnected";
+        btConnectBtn.textContent = "Reconnect";
+        btCharacteristic = null;
+        chestQuat = null;
+        chestDataReceived = false;
+        // Fix A: reset shoulder state on disconnect — Madgwick restarts on reconnect so old neutral is invalid
+        shoulderNeutralQuat = null;
+        smoothedAngle = 0;
+        neutralStatusEl.textContent = "Neutral not set";
+        if (btPollInterval) { clearInterval(btPollInterval); btPollInterval = null; }
+      }
+
+      let chestDataReceived = false;
+      function handleChestOrientation(event) {
+        // Fix 7: stop polling once real notifications are flowing
+        if (btPollInterval) { clearInterval(btPollInterval); btPollInterval = null; }
+        try {
+          const dv = event.target.value;
+          if (!dv || dv.byteLength === 0) { console.warn("[BT] Empty data packet"); return; }
+          const text = new TextDecoder("utf-8").decode(dv);
+          console.log("[BT] Raw:", text);
+          const parts = text.trim().split(",");
+          if (parts.length < 3) { console.warn("[BT] Bad format:", text); return; }
+          const alpha = parseFloat(parts[0]);
+          const beta = parseFloat(parts[1]);
+          const gamma = parseFloat(parts[2]);
+          if (!isFinite(alpha) || !isFinite(beta) || !isFinite(gamma)) { console.warn("[BT] Non-finite values", alpha, beta, gamma); return; }
+          chestQuat = eulerToQuat(alpha, beta, gamma);
+          if (!chestDataReceived) {
+            chestDataReceived = true;
+            btStatusEl.textContent = (btDevice && btDevice.name ? btDevice.name : "Connected") + " ✓ data flowing";
+            sensorStatusText.textContent = "Chest sensor active. Calibrate in neutral position (arm at side) before measuring.";
+          }
+        } catch (e) { console.error("[BT] Parse error:", e); }
+      }
+
+      btConnectBtn.addEventListener("click", function () {
+        if (btDevice && btDevice.gatt.connected) {
+          if (btPollInterval) { clearInterval(btPollInterval); btPollInterval = null; }
+          btDevice.gatt.disconnect();
+          btStatusEl.textContent = "Disconnected";
+          btConnectBtn.textContent = "Connect chest sensor";
+          btDevice = null; btCharacteristic = null; chestQuat = null; chestDataReceived = false;
+          // Fix A2: reset shoulder state on manual disconnect for same reason as handleBtDisconnected
+          shoulderNeutralQuat = null; smoothedAngle = 0; neutralStatusEl.textContent = "Neutral not set";
+          return;
+        }
+        startBtConnect();
+      });
+
+      // â”€â”€ HTTPS note â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      if (location.protocol !== "https:") {
+        httpsNote.textContent = "For full sensor & Bluetooth support, open this page over HTTPS on the clinical network.";
+      }
+
+      // Default date to today
+      try {
+        const today = new Date();
+        evalDateEl.value = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+      } catch (e) { }
+
+      // â”€â”€ Motion permission â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      function showPermissionOverlay() {
+        if (!sensorSupported) return;
+        permissionOverlay.style.display = "flex";
+        permissionOverlay.setAttribute("aria-hidden", "false");
+      }
+      function hidePermissionOverlay() {
+        permissionOverlay.style.display = "none";
+        permissionOverlay.setAttribute("aria-hidden", "true");
+      }
+      function startOrientationListener() {
+        if (!sensorSupported) {
+          sensorStatusText.textContent = "Device orientation sensor is not available on this device or browser.";
+          sensorWarning.style.display = "block";
+          sensorWarning.textContent = "If you are on iOS, go to Settings > Safari > Motion & Orientation Access and enable it, and ensure this page is served over HTTPS.";
+          return;
+        }
+        if (listening) return;
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        listening = true;
+        sensorStatusText.textContent = "Sensor active. Calibrate at neutral full extension before measuring.";
+      }
+      function requestMotionPermission() {
+        if (!sensorSupported) { startOrientationListener(); return; }
+        const DOE = window.DeviceOrientationEvent;
+        if (DOE && typeof DOE.requestPermission === "function") {
+          DOE.requestPermission()
+            .then(function (r) {
+              permissionResolved = true;
+              if (r === "granted") { hidePermissionOverlay(); startOrientationListener(); }
+              else { sensorWarning.style.display = "block"; sensorWarning.textContent = "Motion access was denied. Change this in iOS Settings > Safari > Motion & Orientation Access."; }
+            })
+            .catch(function () {
+              permissionResolved = true;
+              sensorWarning.style.display = "block";
+              sensorWarning.textContent = "Unable to request motion permission. Ensure HTTPS and iOS Motion & Orientation Access is enabled.";
+            });
+        } else {
+          permissionResolved = true;
+          hidePermissionOverlay();
+          startOrientationListener();
+        }
+      }
+
+      // â”€â”€ Orientation handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      function handleOrientation(event) {
+        if (currentMode === "elbow") {
+          let beta = event.beta;
+          if (typeof beta !== "number") { if (typeof event.gamma === "number") beta = event.gamma; else return; }
+          currentRawAngle = beta;
+          currentDisplayAngle = (neutralAngle === null) ? 0 : currentRawAngle - neutralAngle;
+          updateAngleDisplay(currentDisplayAngle);
+          updateStability(currentDisplayAngle);
+        } else {
+          const alpha = typeof event.alpha === "number" ? event.alpha : 0;
+          const beta = typeof event.beta === "number" ? event.beta : 0;
+          const gamma = typeof event.gamma === "number" ? event.gamma : 0;
+          lastArmAlpha = alpha; lastArmBeta = beta; lastArmGamma = gamma; // Fix 2: track for calibration
+          const armQuat = eulerToQuat(alpha, beta, gamma);
+          if (!chestQuat) { updateAngleDisplay(0); updateShoulderMetrics(0, 0, 0); return; } // Fix D: clear stale metrics on disconnect
+
+          let rel = quatMultiply(quatInverse(chestQuat), armQuat);
+
+          if (shoulderNeutralQuat) {
+            rel = quatMultiply(quatInverse(shoulderNeutralQuat), rel);
+          }
+
+          const relEuler = quatToEuler(rel);
+          let flex = relEuler.pitch, abd = relEuler.roll, rot = relEuler.yaw;
+          // Fix 3: remove spurious % 360 wrapping; Fix 10: exclude yaw drift from overall
+          let overall = Math.sqrt(flex * flex + abd * abd);
+          lastShoulderOverall = overall; lastShoulderFlex = flex; lastShoulderAbd = abd; lastShoulderRot = rot;
+          if (shoulderMeasureMode === "circ") {
+            const dirRad = Math.atan2(abd, flex);
+            const dirDeg = ((dirRad * 180 / Math.PI) + 360) % 360;
+            const mag = Math.sqrt(flex * flex + abd * abd);
+            if (mag >= CIRC_MAG_THRESHOLD_DEG) {
+              const bin = Math.floor(dirDeg / CIRC_STEP_DEG) % CIRC_SEG_COUNT;
+              if (!circVisited[bin]) { circVisited[bin] = true; circVisitedCount++; if (circSegEls[bin]) circSegEls[bin].classList.add("active"); }
+              if (mag > circMaxMag) circMaxMag = mag;
+              circProgressEl.textContent = "Circle: " + Math.round((circVisitedCount / CIRC_SEG_COUNT) * 100) + "%";
+            }
+            updateAngleDisplay(circMaxMag);
+          } else {
+            updateAngleDisplay(overall);
+          }
+          updateShoulderMetrics(flex, abd, rot);
+          if (shoulderMeasureMode === "point") updateStability(overall);
+        }
+      }
+
+      function updateAngleDisplay(angle) {
+        // Fix 8: EMA smoothing
+        smoothedAngle = SMOOTH_ALPHA * angle + (1 - SMOOTH_ALPHA) * smoothedAngle;
+        const rounded = Math.round(smoothedAngle * 10) / 10;
+        angleValueEl.textContent = rounded.toFixed(1);
+        // Fix 5: 180° for shoulder; elbow allows down to -30° (extension beyond neutral visible on needle)
+        const maxAngle = currentMode === "shoulder" ? 180 : 150;
+        const minAngle = currentMode === "elbow" ? -30 : 0;
+        const clamped = Math.max(minAngle, Math.min(maxAngle, rounded));
+        const thetaRad = clamped * Math.PI / 180;
+        const x2 = 100 + 80 * Math.cos(thetaRad), y2 = 100 - 80 * Math.sin(thetaRad);
+        needleEl.setAttribute("x2", x2.toFixed(2));
+        needleEl.setAttribute("y2", y2.toFixed(2));
+      }
+
+      function updateStability(angle) {
+        const now = performance.now();
+        if (lastAngleForStability === null) { lastAngleForStability = angle; stableStartTime = null; setStable(false); return; }
+        const delta = Math.abs(angle - lastAngleForStability);
+        lastAngleForStability = angle;
+        if (delta <= STABILITY_THRESHOLD_DEG) {
+          if (stableStartTime === null) stableStartTime = now;
+          if (!isStable && now - stableStartTime >= STABILITY_DURATION_MS) setStable(true);
+        } else {
+          stableStartTime = null;
+          if (isStable) setStable(false);
+        }
+      }
+
+      function setStable(state) {
+        isStable = state;
+        stabilityDotEl.classList.toggle("stable", state);
+        stabilityLabelEl.textContent = state ? "Stable" : "Moving";
+      }
+
+      // â”€â”€ Calibrate â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      calibrateBtn.addEventListener("click", function () {
+        if (currentMode === "elbow") {
+          if (!sensorSupported || !listening) { alert("Motion sensor is not active."); return; }
+          neutralAngle = currentRawAngle;
+          neutralStatusEl.textContent = "Neutral set at " + (Math.round(neutralAngle * 10) / 10).toFixed(1) + "\u00B0";
+          sensorStatusText.textContent = "Neutral calibrated. Ask patient to flex and hold at maximum comfortable flexion before recording.";
+        } else {
+          if (!btDevice || !btDevice.gatt.connected) {
+            alert("Connect the chest sensor first.");
+            return;
+          }
+          if (!chestQuat) {
+            alert("Chest sensor is connected but no data received yet. Please wait a moment for the Arduino to start streaming, then try again.");
+            return;
+          }
+          if (shoulderMeasureMode === "circ") resetCircumduction();
+          // Fix 2: store arm-relative-to-chest quaternion at neutral, not raw chest quat
+          const armQAtNeutral = eulerToQuat(lastArmAlpha, lastArmBeta, lastArmGamma);
+          shoulderNeutralQuat = quatMultiply(quatInverse(chestQuat), armQAtNeutral);
+          neutralStatusEl.textContent = "Shoulder neutral set at 0\u00B0.";
+          sensorStatusText.textContent = "Neutral calibrated. Move through desired shoulder ROM and record at end range.";
+        }
+      });
+
+      // â”€â”€ Record â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      recordBtn.addEventListener("click", function () {
+        if (!sensorSupported || !listening) { alert(currentMode === "shoulder" ? "Phone motion sensor required for arm orientation. Enable it and try again." : "Motion sensor is not active."); return; }
+        if (currentMode === "elbow") {
+          if (neutralAngle === null) { alert("Set neutral at full extension before recording readings."); return; }
+          if (!isStable) { alert("Hold at end range until Stable for at least 1 second, then record."); return; }
+          const mt = document.querySelector('input[name="movementType"]:checked');
+          addReading(Math.round(currentDisplayAngle * 10) / 10, mt ? mt.value : "");
+        } else {
+          if (!chestQuat) { alert("Connect the chest sensor before recording shoulder readings."); return; }
+          let angle, movement;
+          if (shoulderMeasureMode === "circ") {
+            const pct = Math.round((circVisitedCount / CIRC_SEG_COUNT) * 100);
+            movement = "Circumduction (" + pct + "%)";
+            angle = Math.round(circMaxMag * 10) / 10;
+            resetCircumduction();
+          } else {
+            // Fix C: block recording if neutral was never set — without it overall is meaningless
+            if (!shoulderNeutralQuat) { alert("Set neutral position first by pressing \u2018Set neutral / calibrate\u2019."); return; }
+            if (!isStable) { alert("Hold at end range until Stable for at least 1 second, then record."); return; }
+            movement = "Point";
+            angle = Math.round(lastShoulderOverall * 10) / 10;
+          }
+          addReading(angle, movement);
+        }
+      });
+
+      function addReading(angle, movement) {
+        const reading = { trial: trialCounter++, angle, movement, timestamp: new Date() };
+        readings.push(reading);
+        appendReadingRow(reading);
+        updateStats();
+      }
+
+      function appendReadingRow(r) {
+        noReadingsText.style.display = "none";
+        readingsTable.style.display = "table";
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + r.trial + "</td><td class='trial-angle'>" + r.angle.toFixed(1) + "</td><td>" + (r.movement || "") + "</td><td>" + formatTimestamp(r.timestamp) + "</td>";
+        readingsBody.appendChild(tr);
+      }
+
+      function updateStats() {
+        if (!readings.length) { statsRow.style.display = "none"; return; }
+        statsRow.style.display = "flex";
+        const angles = readings.map(function (r) { return r.angle; });
+        const sum = angles.reduce(function (a, v) { return a + v; }, 0);
+        avgRomEl.textContent = (sum / angles.length).toFixed(1);
+        maxRomEl.textContent = Math.max.apply(null, angles).toFixed(1);
+        minRomEl.textContent = Math.min.apply(null, angles).toFixed(1);
+        totalArcEl.textContent = (Math.max.apply(null, angles) - Math.min.apply(null, angles)).toFixed(1);
+      }
+
+      function formatTimestamp(date) {
+        try {
+          return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0") + " " + String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0") + ":" + String(date.getSeconds()).padStart(2, "0");
+        } catch (e) { return ""; }
+      }
+
+      // â”€â”€ Export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      function csvEscape(v) {
+        if (v === null || v === undefined) return '""';
+        return '"' + String(v).replace(/"/g, '""') + '"';
+      }
+      function buildCsv() {
+        const rows = [];
+        rows.push(["Patient ID", patientIdEl.value || ""]);
+        rows.push(["Date", evalDateEl.value || ""]);
+        rows.push(["Clinician", clinicianNameEl.value || ""]);
+        rows.push(["Side", affectedSideEl.value || ""]);
+        rows.push(["Joint", jointNameEl.value || ""]);
+        rows.push([]);
+        rows.push(["Trial", "Angle (deg)", "Movement", "Timestamp"]);
+        readings.forEach(function (r) { rows.push([r.trial, r.angle.toFixed(1), r.movement || "", formatTimestamp(r.timestamp)]); });
+        rows.push([]);
+        rows.push(["Average ROM (deg)", avgRomEl.textContent || ""]);
+        rows.push(["Max ROM (deg)", maxRomEl.textContent || ""]);
+        rows.push(["Min angle (deg)", minRomEl.textContent || ""]);
+        rows.push(["Total arc (deg)", totalArcEl.textContent || ""]);
+        rows.push([]);
+        rows.push(["Clinician notes", (clinicianNotesEl.value || "").replace(/\r?\n/g, " / ")]);
+        return rows.map(function (r) { return r.map(csvEscape).join(","); }).join("\r\n");
+      }
+
+      document.getElementById("exportCsvBtn").addEventListener("click", function () {
+        const blob = new Blob([buildCsv()], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = (currentMode === "shoulder" ? "shoulder" : "elbow") + "_rom_session_" + (evalDateEl.value || new Date().toISOString().slice(0, 10)) + ".csv"; // Fix E: correct filename per mode
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      });
+      document.getElementById("exportPdfBtn").addEventListener("click", function () { window.print(); });
+
+      permissionGrantBtn.addEventListener("click", function () { requestMotionPermission(); });
+      permissionDismissBtn.addEventListener("click", function () { hidePermissionOverlay(); if (!permissionResolved) startOrientationListener(); });
+
+      // â”€â”€ Mode switching â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      modeElbowBtn.addEventListener("click", function () {
+        if (currentMode === "elbow") return;
+        currentMode = "elbow";
+        modeElbowBtn.classList.add("active"); modeShoulderBtn.classList.remove("active");
+        shoulderMetricsEl.style.display = "none"; btControlsEl.style.display = "none";
+        shoulderSubmodeRowEl.style.display = "none"; circArcEl.style.display = "none";
+        elbowGoniometerEl.style.display = "block"; movementRowEl.style.display = "flex";
+        document.querySelector(".angle-note").textContent = "0\u00B0 = calibrated full extension. Positive values = flexion, negative = extension beyond neutral.";
+        sensorStatusText.textContent = "Sensor active. Calibrate at neutral full extension before measuring.";
+        jointNameEl.value = "Elbow";
+        // Fix 1: reset EMA + stability so elbow residual doesn't bleed into next shoulder session
+        smoothedAngle = 0; lastAngleForStability = null; stableStartTime = null; setStable(false);
+      });
+
+      modeShoulderBtn.addEventListener("click", function () {
+        if (currentMode === "shoulder") return;
+        currentMode = "shoulder";
+        modeShoulderBtn.classList.add("active"); modeElbowBtn.classList.remove("active");
+        shoulderMetricsEl.style.display = "block"; btControlsEl.style.display = "flex"; // Fix 4: show metrics in shoulder mode
+        btConnectBtn.style.display = "inline-flex"; shoulderSubmodeRowEl.style.display = "flex";
+        movementRowEl.style.display = "none";
+        document.querySelector(".angle-note").textContent = "Shoulder ROM from chest sensor + phone. Calibrate in neutral (arm at side) before measuring.";
+        sensorStatusText.textContent = "Shoulder mode. Connect chest sensor, then calibrate in neutral before measuring.";
+        jointNameEl.value = "Shoulder";
+        // Fix 1: reset EMA + stability so prior elbow angle doesn't bleed into shoulder readings
+        smoothedAngle = 0; lastAngleForStability = null; stableStartTime = null; setStable(false);
+        setShoulderMeasureMode("point");
+      });
+
+      // â”€â”€ Circumduction â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      function resetCircumduction() {
+        circVisited = new Array(CIRC_SEG_COUNT).fill(false); circVisitedCount = 0; circMaxMag = 0;
+        circProgressEl.textContent = "Circle: 0%";
+        circSegEls.forEach(function (el) { el.classList.remove("active"); });
+      }
+      function polarToXY(cx, cy, r, deg) {
+        const rad = ((deg - 90) * Math.PI) / 180; return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+      function buildCircSegments() {
+        if (!circSegsEl) return;
+        const ns = "http://www.w3.org/2000/svg"; circSegsEl.innerHTML = ""; circSegEls = [];
+        const cx = 100, cy = 100, r = 78;
+        for (let i = 0; i < CIRC_SEG_COUNT; i++) {
+          const start = i * CIRC_STEP_DEG, end = start + (CIRC_STEP_DEG - 0.6);
+          const p1 = polarToXY(cx, cy, r, start), p2 = polarToXY(cx, cy, r, end);
+          const seg = document.createElementNS(ns, "path");
+          seg.setAttribute("d", "M " + p1.x.toFixed(2) + " " + p1.y.toFixed(2) + " A " + r + " " + r + " 0 0 1 " + p2.x.toFixed(2) + " " + p2.y.toFixed(2));
+          seg.setAttribute("class", "circ-seg"); circSegsEl.appendChild(seg); circSegEls.push(seg);
+        }
+      }
+      function setShoulderMeasureMode(mode) {
+        shoulderMeasureMode = mode;
+        smoothedAngle = 0; // reset EMA so prior sub-mode reading doesn't bleed across
+        if (mode === "circ") {
+          shoulderCircModeBtn.classList.add("active"); shoulderPointModeBtn.classList.remove("active");
+          circArcEl.style.display = "block"; elbowGoniometerEl.style.display = "none";
+          stabilityLabelEl.textContent = "Tracking"; stabilityDotEl.classList.remove("stable");
+          resetCircumduction();
+        } else {
+          shoulderPointModeBtn.classList.add("active"); shoulderCircModeBtn.classList.remove("active");
+          circArcEl.style.display = "none"; elbowGoniometerEl.style.display = "block";
+          stabilityLabelEl.textContent = "Moving"; resetCircumduction();
+        }
+      }
+      shoulderPointModeBtn.addEventListener("click", function () { if (currentMode === "shoulder") setShoulderMeasureMode("point"); });
+      shoulderCircModeBtn.addEventListener("click", function () { if (currentMode === "shoulder") setShoulderMeasureMode("circ"); });
+      buildCircSegments();
+
+      function updateShoulderMetrics(flex, abd, rot) {
+        flexMetricEl.textContent = flex.toFixed(0) + "\u00B0";
+        abdMetricEl.textContent = abd.toFixed(0) + "\u00B0";
+        rotMetricEl.textContent = rot.toFixed(0) + "\u00B0";
+      }
+
+      // â”€â”€ Quaternion math â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      function degToRad(d) { return d * Math.PI / 180; }
+      function eulerToQuat(alpha, beta, gamma) {
+        // Fix 1: ZYX intrinsic order (Madgwick/aerospace standard): alpha=yaw(z), beta=pitch(y), gamma=roll(x)
+        const z = degToRad(alpha), y = degToRad(beta), x = degToRad(gamma);
+        const cz = Math.cos(z / 2), sz = Math.sin(z / 2), cy = Math.cos(y / 2), sy = Math.sin(y / 2), cx = Math.cos(x / 2), sx = Math.sin(x / 2);
+        return { w: cx * cy * cz + sx * sy * sz, x: sx * cy * cz - cx * sy * sz, y: cx * sy * cz + sx * cy * sz, z: cx * cy * sz - sx * sy * cz };
+      }
+      function quatMultiply(a, b) {
+        return { w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w };
+      }
+      function quatInverse(q) {
+        const n = q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z || 1;
+        return { w: q.w / n, x: -q.x / n, y: -q.y / n, z: -q.z / n };
+      }
+      function quatToEuler(q) {
+        const pitch = Math.atan2(2 * (q.w * q.x + q.y * q.z), 1 - 2 * (q.x * q.x + q.y * q.y));
+        // Fix 9: clamp sinp to [-0.9999, 0.9999] to prevent NaN/spike near gimbal lock at 90° abduction
+        const sinp = Math.max(-0.9999, Math.min(0.9999, 2 * (q.w * q.y - q.z * q.x)));
+        const roll = Math.asin(sinp);
+        const yaw = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z));
+        return { yaw: yaw * 180 / Math.PI, pitch: pitch * 180 / Math.PI, roll: roll * 180 / Math.PI };
+      }
+
+      // â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      if (!sensorSupported) {
+        sensorStatusText.textContent = "Device orientation is not supported on this device or browser.";
+        sensorWarning.style.display = "block";
+        sensorWarning.textContent = "Try Chrome on Android. On iOS, enable Settings > Safari > Motion & Orientation Access and open over HTTPS.";
+      } else {
+        setTimeout(showPermissionOverlay, 300);
+      }
+
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () { });
+      }
+    })();
+  </script>
+</body>
+
+</html>
